@@ -1,20 +1,28 @@
-# Bundled Ghostscript binaries
+# Bundled Ghostscript
 
-Place **CLI** Ghostscript builds here so the packaged app can run offline with no separate install.
+PikaPDF ships its own Ghostscript CLI so it works offline with nothing else installed.
+The binaries are **not** in git; generate them with the scripts below.
 
-Expected layout (paths must match exactly):
+| Platform | Folder | Executable | How |
+|----------|--------|------------|-----|
+| macOS Apple Silicon | `darwin-arm64/` | `gs` | `bash scripts/build-ghostscript-mac.sh arm64` |
+| macOS Intel | `darwin-x64/` | `gs` | `bash scripts/build-ghostscript-mac.sh x64` (Rosetta) |
+| Windows 64-bit | `win32-x64/` | `gswin64c.exe` + `gsdll64.dll` | `bash scripts/fetch-ghostscript-win.sh` |
 
-| Platform | Folder | Executable |
-|----------|--------|--------------|
-| macOS Apple Silicon | `darwin-arm64/` | `gs` |
-| macOS Intel | `darwin-x64/` | `gs` |
-| Windows 64-bit | `win32-x64/` | `gswin64c.exe` |
+The macOS build compiles Ghostscript from the official source release with its resources
+built in (`COMPILE_INITS=1`) and its own copies of libpng, libjpeg, zlib, lcms2, jbig2dec
+and openjpeg, so the binary links only `/usr/lib` and `/System` libraries. The script checks
+this (and the architecture) and fails otherwise.
 
-## Obtaining binaries
+The Windows files are extracted from the official installer without running it. They cannot
+be tested on a Mac; the Windows job in `.github/workflows/build.yml` runs the real tests on a
+machine without Ghostscript installed.
 
-- **macOS**: Install Ghostscript (e.g. via [Homebrew](https://brew.sh): `brew install ghostscript`), then copy `/opt/homebrew/bin/gs` (ARM) or `/usr/local/bin/gs` (Intel) into the matching folder and `chmod +x gs`.
-- **Windows**: Use the official [Ghostscript AGPL installer](https://www.ghostscript.com/download/gsdnld.html), then copy `gswin64c.exe` from the install `bin` folder into `win32-x64/`.
+`electron-builder` copies only the folder for the platform/architecture being packaged into
+the app's `Resources/ghostscript/`.
 
-`electron-builder` copies this directory into `extraResources` at `ghostscript/` next to the app; `main.js` resolves the binary from there in production and from this repo path in development.
+## License
 
-Do not commit proprietary/GPL-violating redistribution bundles if your license policy forbids it; AGPL Ghostscript is commonly bundled with compatible apps when license terms are followed.
+Ghostscript is © Artifex Software and licensed under the GNU AGPL v3. PikaPDF is AGPL-3.0 as
+well, and its source (including these scripts and the pinned Ghostscript version) must be
+published alongside every release.

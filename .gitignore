@@ -5,3 +5,4 @@ dist/
 .superpowers/
 ghostscript/*/*
 !ghostscript/*/.gitkeep
+.cache/

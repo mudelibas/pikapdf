@@ -6,7 +6,7 @@
   "author": "",
   "license": "AGPL-3.0-only",
   "pikapdf": {
-    "sourceUrl": ""
+    "sourceUrl": "https://github.com/mudelibas/pikapdf"
   },
   "scripts": {
     "start": "electron .",

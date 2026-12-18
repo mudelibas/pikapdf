@@ -112,3 +112,49 @@ test('files:add rejects non-array / non-string input', async () => {
   assert.deepEqual(await ipcMain.invoke('files:add', 'not-an-array'), { added: 0, ignored: 0, truncated: false });
   assert.deepEqual(await ipcMain.invoke('files:add', [1, null]), { added: 0, ignored: 0, truncated: false });
 });
+
+test('a second save:all while one is running is refused (no double save)', { timeout: 3000 }, async () => {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const calls = [];
+  const { ipcMain } = setup({
+    jobs: [done('a'), done('b')],
+    saveImpl: async ({ inputPath }) => { calls.push(inputPath); await gate; return `${inputPath}.saved`; },
+  });
+  const first = ipcMain.invoke('save:all');
+  const second = await ipcMain.invoke('save:all');
+  assert.equal(second.busy, true);
+  assert.equal(second.saved, 0);
+  release();
+  const r = await first;
+  assert.equal(r.saved, 2);
+  assert.deepEqual(calls, ['/d/a.pdf', '/d/b.pdf']);
+});
+
+test('open dialog lets Windows users pick files (no folder-only picker)', () => {
+  const { openDialogProperties } = require('../src/main/ipc');
+  assert.deepEqual(openDialogProperties('win32'), ['openFile', 'multiSelections']);
+  assert.deepEqual(openDialogProperties('darwin'), ['openFile', 'openDirectory', 'multiSelections']);
+});
+
+test('Save As onto the original goes through the trash-first overwrite path', async () => {
+  const seen = [];
+  const { ipcMain, queue } = setup({
+    jobs: [done('a')],
+    saveImpl: async (args) => { seen.push(args.mode); return args.inputPath; },
+  });
+  const deps = ipcMain; // dialog is injected through setup's deps below
+  ipcMain.handlers.clear();
+  const { registerIpc: reg } = require('../src/main/ipc');
+  reg({
+    ipcMain, queue, getWindow: () => null,
+    settingsStore: { get: () => ({ ...DEFAULT_SETTINGS }), set() {} },
+    saveOutput: async (args) => { seen.push(args.mode); return args.inputPath; },
+    confirmOverwrite: async () => true, removeDir() {}, collectPdfs: async () => ({ files: [], ignored: 0, truncated: false }),
+    dialog: { showSaveDialog: async () => ({ canceled: false, filePath: '/d/a.pdf' }) },
+    shell: { trashItem: async () => {} }, clipboard: { writeText() {} }, appInfo: async () => ({}),
+  });
+  const r = await deps.invoke('save:one-as', 'a');
+  assert.deepEqual(r, { saved: true, filePath: '/d/a.pdf' });
+  assert.deepEqual(seen, ['overwrite']);
+});

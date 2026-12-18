@@ -21,6 +21,7 @@
   /** @type {Map<string, HTMLElement>} */
   const rows = new Map();
   let settings = await api.getSettings();
+  let saving = false;
 
   const list = $('#list');
   const tpl = /** @type {HTMLTemplateElement} */ ($('#row-tpl'));
@@ -92,7 +93,7 @@
       $('#summary').textContent =
         `${t('summary', { count: all.length, before: formatBytes(before, locale), after: formatBytes(after, locale) })}${p > 0 ? ` · −${p}%` : ''}`;
     }
-    $('#save-all').disabled = !all.some((j) => j.status === 'done' && !j.savedPath);
+    $('#save-all').disabled = saving || !all.some((j) => j.status === 'done' && !j.savedPath);
   }
 
   function upsert(job) {
@@ -272,11 +273,13 @@
   // ── Saving ─────────────────────────────────────────────────
 
   async function saveAll() {
+    if (saving) return;
     if ($('#save-all').disabled) { setStatus([t('statusNothingToSave')]); return; }
+    saving = true;
     $('#save-all').disabled = true;
     try {
       const r = await api.saveAll();
-      if (r.cancelled) return;
+      if (r.cancelled || r.busy) return;
       setStatus([
         r.saved ? t('statusSaved', { n: r.saved }) : '',
         r.skippedOptimized ? t('statusOptimized', { n: r.skippedOptimized }) : '',
@@ -284,6 +287,7 @@
         r.failed.length ? t('statusFailedDetail', r.failed[0]) : '',
       ]);
     } finally {
+      saving = false;
       settings = await api.getSettings();
       renderSettings();
       renderSummary();

@@ -92,6 +92,16 @@ async function runCompression({ gsPath, inputPath, settings, onProgress, signal 
   });
 }
 
+/** Removes temp folders left by a crash or an interrupted quit. */
+function sweepStaleTempDirs(root = os.tmpdir()) {
+  let names = [];
+  try { names = fs.readdirSync(root); } catch { return; }
+  for (const name of names) {
+    if (!name.startsWith('pikapdf-')) continue;
+    try { fs.rmSync(path.join(root, name), { recursive: true, force: true }); } catch { /* in use */ }
+  }
+}
+
 function getGsVersion(gsPath) {
   return new Promise((resolve, reject) => {
     execFile(gsPath, ['--version'], { windowsHide: true }, (err, stdout) =>
@@ -99,4 +109,4 @@ function getGsVersion(gsPath) {
   });
 }
 
-module.exports = { runCompression, getGsVersion, CompressionError };
+module.exports = { runCompression, getGsVersion, sweepStaleTempDirs, CompressionError };

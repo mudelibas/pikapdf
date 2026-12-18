@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { gsBaseDir, gsExecutablePath } = require('./gs-path');
-const { runCompression, getGsVersion } = require('./compress-job');
+const { runCompression, getGsVersion, sweepStaleTempDirs } = require('./compress-job');
 const { JobQueue } = require('./job-queue');
 const { collectPdfs } = require('./collect-pdfs');
 const { saveOutput } = require('./save');
@@ -77,7 +77,10 @@ function start() {
       set: (s) => { settings = s; saveSettings(settingsFile, s); },
     };
 
-    const removeDir = (dir) => fs.rm(dir, { recursive: true, force: true }, () => {});
+    sweepStaleTempDirs();
+    const removeDir = (dir) => {
+      try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* best effort */ }
+    };
     const queue = new JobQueue({
       concurrency: Math.min(3, Math.max(1, os.cpus().length - 1)),
       run: (inputPath, s, onProgress, signal) => runCompression({ gsPath, inputPath, settings: s, onProgress, signal }),
@@ -107,7 +110,14 @@ function start() {
     createWindow();
     openPaths([...pendingPaths.splice(0), ...pdfArgs(process.argv.slice(1))]);
 
-    app.on('before-quit', () => queue.dispose());
+    // Kill Ghostscript and wait for it before exiting, so no compressed copies stay in the temp folder.
+    let quitting = false;
+    app.on('before-quit', (event) => {
+      if (quitting) return;
+      quitting = true;
+      event.preventDefault();
+      queue.dispose(3000).finally(() => app.exit(0));
+    });
   });
 
   app.on('window-all-closed', () => {

@@ -1,10 +1,27 @@
 'use strict';
 const fs = require('node:fs');
+const path = require('node:path');
 const { sanitizeSettings } = require('./settings');
 const { targetPathFor } = require('./save');
 
 const COMPRESSION_KEYS = ['dpi', 'grayscale', 'stripMetadata'];
 const EMPTY_ADD = Object.freeze({ added: 0, ignored: 0, truncated: false });
+
+/**
+ * On Windows/Linux, asking for files *and* folders shows a folder-only picker,
+ * so there the dialog picks files only (folders can still be dropped).
+ */
+function openDialogProperties(platform) {
+  return platform === 'darwin'
+    ? ['openFile', 'openDirectory', 'multiSelections']
+    : ['openFile', 'multiSelections'];
+}
+
+const samePath = (a, b, platform) => {
+  const norm = (p) => path.resolve(p);
+  // macOS (default APFS) and Windows file systems are case-insensitive.
+  return platform === 'linux' ? norm(a) === norm(b) : norm(a).toLowerCase() === norm(b).toLowerCase();
+};
 
 /**
  * Wires the renderer API to the main-process modules. Every Electron/OS
@@ -16,7 +33,10 @@ function registerIpc(deps) {
   const {
     ipcMain, queue, getWindow, settingsStore, saveOutput, confirmOverwrite,
     removeDir, collectPdfs, dialog, shell, clipboard, appInfo,
+    platform = process.platform,
   } = deps;
+  // One save at a time: two overlapping saves of the same job could trash an original twice.
+  let saving = false;
 
   const send = (channel, payload) => {
     const win = getWindow();
@@ -50,7 +70,7 @@ function registerIpc(deps) {
 
   ipcMain.handle('files:pick', async () => {
     const res = await dialog.showOpenDialog(getWindow(), {
-      properties: ['openFile', 'openDirectory', 'multiSelections'],
+      properties: openDialogProperties(platform),
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
     });
     if (res.canceled) return { ...EMPTY_ADD };
@@ -71,6 +91,16 @@ function registerIpc(deps) {
   });
 
   ipcMain.handle('save:all', async () => {
+    if (saving) return { saved: 0, skippedOptimized: 0, failed: [], busy: true };
+    saving = true;
+    try {
+      return await saveAll();
+    } finally {
+      saving = false;
+    }
+  });
+
+  async function saveAll() {
     const settings = settingsStore.get();
     const jobs = queue.list().map((v) => queue.get(v.id));
     const toSave = jobs.filter((j) => j.status === 'done' && !j.savedPath && j.outputPath);
@@ -104,22 +134,37 @@ function registerIpc(deps) {
       }
     }
     return result;
-  });
+  }
 
   ipcMain.handle('save:one-as', async (_e, id) => {
+    if (saving) return { saved: false, busy: true };
     const job = jobFor(id);
     if (!job || job.status !== 'done' || !job.outputPath) return { saved: false };
-    const res = await dialog.showSaveDialog(getWindow(), {
-      defaultPath: targetPathFor(job.inputPath, 'beside', null),
-      filters: [{ name: 'PDF', extensions: ['pdf'] }],
-    });
-    if (res.canceled || !res.filePath) return { saved: false };
-    // The user picked this exact path in the system dialog, which already asked about replacing.
-    await fs.promises.copyFile(job.outputPath, res.filePath);
-    const tempDir = job.tempDir;
-    queue.markSaved(job.id, res.filePath);
-    if (tempDir) removeDir(tempDir);
-    return { saved: true, filePath: res.filePath };
+    saving = true;
+    try {
+      const res = await dialog.showSaveDialog(getWindow(), {
+        defaultPath: targetPathFor(job.inputPath, 'beside', null),
+        filters: [{ name: 'PDF', extensions: ['pdf'] }],
+      });
+      if (res.canceled || !res.filePath) return { saved: false };
+      // The job may have been removed or re-run while the dialog was open.
+      if (jobFor(id) !== job || job.status !== 'done' || !job.outputPath) return { saved: false };
+      let savedPath = res.filePath;
+      if (samePath(res.filePath, job.inputPath, platform)) {
+        // Replacing the original: same trash-first path as "Replace the originals".
+        savedPath = await saveOutput({ outputPath: job.outputPath, inputPath: job.inputPath, mode: 'overwrite',
+          folder: null, trashItem: (p) => shell.trashItem(p) });
+      } else {
+        // Another path the user chose in the system dialog, which already asked about replacing it.
+        await fs.promises.copyFile(job.outputPath, res.filePath);
+      }
+      const tempDir = job.tempDir;
+      queue.markSaved(job.id, savedPath);
+      if (tempDir) removeDir(tempDir);
+      return { saved: true, filePath: savedPath };
+    } finally {
+      saving = false;
+    }
   });
 
   ipcMain.handle('job:reveal', (_e, id) => {
@@ -142,4 +187,4 @@ function registerIpc(deps) {
   return { addPaths };
 }
 
-module.exports = { registerIpc };
+module.exports = { registerIpc, openDialogProperties };

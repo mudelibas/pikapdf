@@ -53,7 +53,7 @@ class JobQueue extends EventEmitter {
         id: crypto.randomUUID(), name: path.basename(p), inputPath: p, status: 'queued',
         page: 0, totalPages: null, originalSize, compressedSize: null, savedPath: null,
         errorCode: null, errorDetail: null,
-        outputPath: null, tempDir: null, abort: null, gen: 0,
+        outputPath: null, tempDir: null, abort: null, gen: 0, runPromise: null,
       };
       this._jobs.set(job.id, job);
       created.push(this._view(job));
@@ -76,9 +76,24 @@ class JobQueue extends EventEmitter {
     for (const id of [...this._jobs.keys()]) this.remove(id);
   }
 
-  dispose() {
-    for (const job of this._jobs.values()) this._discard(job);
+  /**
+   * Stops everything: kills running Ghostscript processes, waits (up to
+   * `timeoutMs`) for them to exit so their temp dirs are gone, removes the rest.
+   */
+  async dispose(timeoutMs = 3000) {
+    const inFlight = [];
+    for (const job of this._jobs.values()) {
+      if (job.runPromise) inFlight.push(job.runPromise);
+      this._discard(job);
+    }
     this._jobs.clear();
+    if (inFlight.length === 0) return;
+    let timer;
+    await Promise.race([
+      Promise.allSettled(inFlight),
+      new Promise((r) => { timer = setTimeout(r, timeoutMs); }),
+    ]);
+    clearTimeout(timer);
   }
 
   markSaved(id, savedPath) {
@@ -140,7 +155,10 @@ class JobQueue extends EventEmitter {
       this._emit(job);
     };
 
-    this._run(job.inputPath, { ...this._settings }, onProgress, controller.signal).then(
+    const run = this._run(job.inputPath, { ...this._settings }, onProgress, controller.signal);
+    job.runPromise = run;
+    run.finally(() => { if (job.runPromise === run) job.runPromise = null; }).catch(() => {});
+    run.then(
       (res) => {
         if (!current()) {
           if (res && res.tempDir) this._removeDir(res.tempDir);

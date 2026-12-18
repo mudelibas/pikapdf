@@ -175,3 +175,23 @@ test('clear() and dispose() abort everything and remove temp dirs', async () => 
   q.dispose();
   assert.equal(runner.calls.at(-1).signal.aborted, true);
 });
+
+test('dispose() waits for aborted runs to settle and removes finished temp dirs', async () => {
+  const removed = [];
+  let settled = false;
+  const q = new JobQueue({
+    concurrency: 2,
+    run: (p, s, onProgress, signal) => p === '/a.pdf'
+      ? Promise.resolve({ outputPath: '/ta/o.pdf', tempDir: '/ta', size: 100 })
+      : new Promise((_, reject) => signal.addEventListener('abort', () =>
+          setTimeout(() => { settled = true; reject(Object.assign(new Error('x'), { code: 'ABORTED' })); }, 20))),
+    statSize: () => 1000,
+    removeDir: (d) => removed.push(d),
+  });
+  q.setSettings(SETTINGS);
+  q.add(['/a.pdf', '/b.pdf']);
+  await tick(); await tick();
+  await q.dispose(1000);
+  assert.equal(settled, true, 'waited for the killed process');
+  assert.ok(removed.includes('/ta'));
+});

@@ -11,57 +11,10 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"tests/*.test.js\"",
-    "pack": "electron-builder --dir",
-    "dist": "electron-builder",
-    "dist:mac": "electron-builder --mac",
-    "dist:win": "electron-builder --win"
-  },
-  "build": {
-    "appId": "app.pikapdf",
-    "productName": "PikaPDF",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "main.js",
-      "preload.js",
-      "renderer/**/*"
-    ],
-    "extraResources": [
-      {
-        "from": "ghostscript",
-        "to": "ghostscript",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
-    "mac": {
-      "category": "public.app-category.productivity",
-      "target": [
-        "dmg"
-      ],
-      "hardenedRuntime": false
-    },
-    "dmg": {
-      "title": "${productName} ${version}"
-    },
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
+    "pack": "electron-builder --dir --config electron-builder.config.js",
+    "dist": "electron-builder --config electron-builder.config.js",
+    "dist:mac": "electron-builder --mac --config electron-builder.config.js",
+    "dist:win": "electron-builder --win --config electron-builder.config.js"
   },
   "devDependencies": {
     "electron": "^33.3.0",

@@ -1,0 +1,18 @@
+%!PS
+% Placeholder PikaPDF icon: yellow rounded square, dark bold "P". 1024×1024 points.
+/r 220 def
+/rrect { % x y w h
+  /h exch def /w exch def /y exch def /x exch def
+  newpath x r add y moveto
+  x w add y x w add y h add r arcto 4 {pop} repeat
+  x w add y h add x y h add r arcto 4 {pop} repeat
+  x y h add x y r arcto 4 {pop} repeat
+  x y x w add y r arcto 4 {pop} repeat
+  closepath
+} def
+0.918 0.702 0.031 setrgbcolor
+100 100 824 824 rrect fill
+0.110 0.098 0.090 setrgbcolor
+/Helvetica-Bold findfont 640 scalefont setfont
+(P) stringwidth pop 2 div 512 exch sub 290 moveto (P) show
+showpage

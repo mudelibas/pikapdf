@@ -2,7 +2,7 @@
 # Checks a PikaPDF DMG: the bundled Ghostscript has the right architecture,
 # links only system libraries, and really compresses a PDF from inside the app.
 # Reports signing/notarization status (unsigned = warning, not failure).
-# Usage: bash scripts/verify-mac-package.sh dist/PikaPDF-2.0.0-arm64.dmg
+# Usage: bash scripts/verify-mac-package.sh dist/PikaPDF-arm64.dmg
 set -euo pipefail
 
 DMG="$1"

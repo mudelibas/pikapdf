@@ -13,7 +13,8 @@ module.exports = {
   mac: {
     category: 'public.app-category.productivity',
     target: [{ target: 'dmg', arch: ['arm64', 'x64'] }],
-    artifactName: '${productName}-${version}-${arch}.${ext}',
+    // No version in file names: releases/latest/download/<name> always serves the newest build.
+    artifactName: '${productName}-${arch}.${ext}',
     hardenedRuntime: true,
     gatekeeperAssess: false,
     entitlements: 'build/entitlements.mac.plist',
@@ -32,6 +33,6 @@ module.exports = {
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
-    artifactName: '${productName}-Setup-${version}.${ext}',
+    artifactName: '${productName}-Setup.${ext}',
   },
 };

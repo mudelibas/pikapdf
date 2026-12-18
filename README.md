@@ -33,9 +33,9 @@ npm test
 ## Packaging
 
 ```bash
-npm run dist:mac     # dist/PikaPDF-<version>-arm64.dmg and -x64.dmg
-npm run dist:win     # dist/PikaPDF-Setup-<version>.exe
-bash scripts/verify-mac-package.sh dist/PikaPDF-2.0.0-arm64.dmg
+npm run dist:mac     # dist/PikaPDF-arm64.dmg and dist/PikaPDF-x64.dmg
+npm run dist:win     # dist/PikaPDF-Setup.exe
+bash scripts/verify-mac-package.sh dist/PikaPDF-arm64.dmg
 ```
 
 Each DMG contains only the Ghostscript for its own architecture.
@@ -50,6 +50,8 @@ A public release needs all of these:
 2. **Public source repository** (AGPL). Put its `https://` address in `package.json` → `pikapdf.sourceUrl`; the About window links to it.
 3. **CI green** on all three jobs (`.github/workflows/build.yml`): Apple Silicon, real Intel Mac, Windows without Ghostscript installed.
 4. `scripts/verify-mac-package.sh` prints `OK signed + notarized` for both DMGs.
+
+5. Bump `version` in `package.json`, tag `vX.Y.Z`, create a GitHub release and attach `PikaPDF-arm64.dmg`, `PikaPDF-x64.dmg` and `PikaPDF-Setup.exe`. File names carry no version, so `https://github.com/mudelibas/pikapdf/releases/latest/download/<file>` (used by graymars.studio) always serves the newest release.
 
 Windows builds are unsigned for now (SmartScreen shows a warning on first launch). Set `CSC_LINK`/`CSC_KEY_PASSWORD` for a Windows certificate to sign them.
 

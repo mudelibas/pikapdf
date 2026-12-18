@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PikaPDF</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="content">
+
+      <header class="app-header">
+        <div class="app-logo">PikaPDF</div>
+        <div class="app-tagline">PDF compression, no limits, no login</div>
+      </header>
+
+      <label
+        id="dropzone"
+        class="dropzone"
+        tabindex="0"
+        aria-label="Drop PDF or click to choose"
+      >
+        <input
+          type="file"
+          id="file-input"
+          class="file-input"
+          accept="application/pdf,.pdf"
+          tabindex="-1"
+        />
+        <div class="dropzone-icon">📄</div>
+        <span class="dropzone-title">Drop a PDF here</span>
+        <span class="dropzone-hint">or click to choose a file</span>
+      </label>
+
+      <section id="file-row" class="file-row hidden" aria-live="polite">
+        <span class="file-icon">📎</span>
+        <div class="file-info">
+          <span class="file-label">Selected file</span>
+          <span id="file-name" class="file-name"></span>
+        </div>
+      </section>
+
+      <fieldset id="levels" class="levels hidden">
+        <legend>Compression level</legend>
+        <label class="radio">
+          <input type="radio" name="level" value="low" />
+          <span>Low — high quality, mild compression</span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="level" value="medium" checked />
+          <span>Medium — balanced</span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="level" value="high" />
+          <span>High — maximum compression, smaller file</span>
+        </label>
+      </fieldset>
+
+      <div class="actions">
+        <button id="btn-compress" type="button" class="primary hidden" disabled>
+          Compress PDF
+        </button>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+
+      <section id="result" class="result hidden" aria-live="polite">
+        <h2 class="result-heading">Result</h2>
+        <dl class="sizes">
+          <div>
+            <dt>Original</dt>
+            <dd id="size-before"></dd>
+          </div>
+          <div>
+            <dt>Compressed</dt>
+            <dd id="size-after" class="accent"></dd>
+          </div>
+        </dl>
+        <div class="result-actions">
+          <button id="btn-overwrite" type="button" class="secondary">
+            Overwrite original
+          </button>
+          <button id="btn-save-as" type="button" class="primary">
+            Save As
+          </button>
+          <button id="btn-new" type="button" class="secondary">New file</button>
+        </div>
+      </section>
+
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

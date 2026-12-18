@@ -1,0 +1,127 @@
+<h2>PikaPDF — hangi yön daha doğru hissettiriyor?</h2>
+<p class="subtitle">Üçü de aynı ekranı gösteriyor: birden fazla PDF eklenmiş, ikisi bitmiş, biri sıkışıyor. Beğendiğine tıkla; karıştırmak istersen terminalde yaz.</p>
+
+<style>
+  .pk { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; font-size: 13px; border-radius: 12px; overflow: hidden; text-align: left; }
+  .pk * { box-sizing: border-box; }
+  .pk .row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+  .pk .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .pk .meta { font-size: 11px; opacity: .6; }
+  .pk .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .pk .bar { height: 3px; border-radius: 2px; background: rgba(127,127,127,.2); overflow: hidden; margin-top: 4px; }
+  .pk .bar i { display: block; height: 100%; width: 55%; }
+  .pk .seg { display: flex; border-radius: 8px; padding: 2px; gap: 2px; }
+  .pk .seg span { flex: 1; text-align: center; padding: 5px 0; border-radius: 6px; font-size: 12px; }
+  .pk .btn { border-radius: 8px; padding: 8px 14px; font-weight: 600; text-align: center; }
+
+  /* A: Açık, sakin */
+  .pkA { background: #fafaf9; color: #1c1917; border: 1px solid #e7e5e4; }
+  .pkA .top { padding: 14px 14px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .pkA .logo { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+  .pkA .logo b { color: #eab308; }
+  .pkA .drop { margin: 0 14px; border: 1.5px dashed #d6d3d1; border-radius: 10px; padding: 12px; text-align: center; color: #78716c; font-size: 12px; }
+  .pkA .list { margin: 10px 14px; background: #fff; border: 1px solid #e7e5e4; border-radius: 10px; }
+  .pkA .list .row + .row { border-top: 1px solid #f5f5f4; }
+  .pkA .ok { color: #16a34a; }
+  .pkA .bar i { background: #eab308; }
+  .pkA .foot { border-top: 1px solid #e7e5e4; background: #fff; padding: 10px 14px; display: flex; gap: 10px; align-items: center; }
+  .pkA .seg { background: #f5f5f4; flex: 1; }
+  .pkA .seg .on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+  .pkA .btn { background: #1c1917; color: #fff; }
+
+  /* B: Koyu, iki panel */
+  .pkB { background: #0f0f10; color: #ededed; border: 1px solid #222; display: flex; min-height: 250px; }
+  .pkB .main { flex: 1; padding: 12px; min-width: 0; }
+  .pkB .side { width: 120px; border-left: 1px solid #222; padding: 12px; background: #141416; display: flex; flex-direction: column; gap: 10px; }
+  .pkB .logo { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .pkB .logo b { color: #facc15; }
+  .pkB .item { background: #18181b; border: 1px solid #232326; border-radius: 8px; margin-bottom: 6px; }
+  .pkB .ok { color: #4ade80; }
+  .pkB .bar i { background: #facc15; }
+  .pkB .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .5; }
+  .pkB .opt { font-size: 12px; padding: 5px 8px; border-radius: 6px; }
+  .pkB .opt.on { background: #facc15; color: #111; font-weight: 600; }
+  .pkB .btn { background: #facc15; color: #111; margin-top: auto; }
+  .pkB .drop { border: 1px dashed #333; border-radius: 8px; padding: 8px; text-align: center; font-size: 11px; opacity: .6; }
+
+  /* C: Tek büyük kart, sonuç odaklı */
+  .pkC { background: linear-gradient(180deg,#fffdf5,#fff); color: #111; border: 1px solid #eee; padding: 16px; }
+  .pkC .logo { font-weight: 800; font-size: 16px; text-align: center; }
+  .pkC .logo b { color: #eab308; }
+  .pkC .big { text-align: center; margin: 12px 0 10px; }
+  .pkC .big .n { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+  .pkC .big .s { font-size: 12px; color: #737373; }
+  .pkC .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+  .pkC .chip { background: #f5f5f5; border-radius: 999px; padding: 4px 10px; font-size: 11px; }
+  .pkC .chip.ok { background: #dcfce7; color: #166534; }
+  .pkC .chip.run { background: #fef9c3; color: #854d0e; }
+  .pkC .seg { background: #f5f5f5; margin-bottom: 10px; }
+  .pkC .seg .on { background: #111; color: #fff; font-weight: 600; }
+  .pkC .btn { background: #eab308; color: #111; }
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pk pkA">
+        <div class="top"><span class="logo">Pika<b>PDF</b></span><span class="meta">3 dosya · 24,1 MB → 7,8 MB</span></div>
+        <div class="drop">PDF'leri buraya bırak veya <u>seç</u></div>
+        <div class="list">
+          <div class="row"><span>📄</span><div class="name">Sözleşme_2026.pdf<div class="meta">12,4 MB → 3,1 MB</div></div><span class="pct ok">−75%</span></div>
+          <div class="row"><span>📄</span><div class="name">Sunum-final.pdf<div class="meta">8,2 MB → 3,9 MB</div></div><span class="pct ok">−52%</span></div>
+          <div class="row"><span>📄</span><div class="name">Tarama_fatura.pdf<div class="bar"><i></i></div></div><span class="meta">%55</span></div>
+        </div>
+        <div class="foot">
+          <div class="seg"><span>Hafif</span><span class="on">Dengeli</span><span>Güçlü</span></div>
+          <span class="meta">⚙︎</span>
+          <span class="btn">Tümünü kaydet</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A · Açık ve sakin</h3>
+      <p>Tek sütun, sıcak gri tonlar, sarı tek vurgu. Ayarlar altta tek satırda, gelişmiş ayarlar ⚙︎ ile açılır. Sistem koyu moddaysa otomatik koyulaşır.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pk pkB">
+        <div class="main">
+          <div class="logo">Pika<b>PDF</b></div>
+          <div class="item row"><div class="name">Sözleşme_2026.pdf<div class="meta">12,4 MB → 3,1 MB</div></div><span class="pct ok">−75%</span></div>
+          <div class="item row"><div class="name">Sunum-final.pdf<div class="meta">8,2 MB → 3,9 MB</div></div><span class="pct ok">−52%</span></div>
+          <div class="item row"><div class="name">Tarama_fatura.pdf<div class="bar"><i></i></div></div><span class="meta">%55</span></div>
+          <div class="drop">+ PDF ekle</div>
+        </div>
+        <div class="side">
+          <div class="lbl">Seviye</div>
+          <div><div class="opt">Hafif</div><div class="opt on">Dengeli</div><div class="opt">Güçlü</div></div>
+          <div class="lbl">Görseller</div>
+          <div class="opt" style="background:#1f1f22">150 dpi ▾</div>
+          <div class="btn">Kaydet</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B · Koyu, ayarlar yanda</h3>
+      <p>Pro araç havası. Ayarlar her zaman görünür sağ panelde; daha geniş pencere ister. Açık mod da olur ama koyu ana kimlik.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="pk pkC">
+        <div class="logo">Pika<b>PDF</b></div>
+        <div class="big"><div class="n">−68%</div><div class="s">24,1 MB → 7,8 MB · 3 dosya</div></div>
+        <div class="chips"><span class="chip ok">Sözleşme_2026 −75%</span><span class="chip ok">Sunum-final −52%</span><span class="chip run">Tarama_fatura %55…</span></div>
+        <div class="seg"><span>Hafif</span><span class="on">Dengeli</span><span>Güçlü</span></div>
+        <div class="btn">Tümünü kaydet</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C · Sonuç odaklı, eğlenceli</h3>
+      <p>Kazanç büyük rakamla ortada, dosyalar küçük etiketler. Tek dosya için çok keyifli; çok sayıda dosyada liste kadar okunaklı değil.</p>
+    </div>
+  </div>
+</div>

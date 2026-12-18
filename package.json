@@ -1,20 +1,24 @@
 {
-  "name": "pdf-compressor",
-  "version": "1.0.0",
-  "description": "Compress PDFs locally with bundled Ghostscript",
-  "main": "main.js",
+  "name": "pikapdf",
+  "version": "2.0.0",
+  "description": "Compress PDFs locally — no limits, no login",
+  "main": "src/main/main.js",
   "author": "",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
+  "pikapdf": {
+    "sourceUrl": ""
+  },
   "scripts": {
     "start": "electron .",
+    "test": "node --test \"tests/*.test.js\"",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win"
   },
   "build": {
-    "appId": "com.pdfcompressor.app",
-    "productName": "PDF Compressor",
+    "appId": "app.pikapdf",
+    "productName": "PikaPDF",
     "directories": {
       "output": "dist"
     },
@@ -27,12 +31,16 @@
       {
         "from": "ghostscript",
         "to": "ghostscript",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "mac": {
       "category": "public.app-category.productivity",
-      "target": ["dmg"],
+      "target": [
+        "dmg"
+      ],
       "hardenedRuntime": false
     },
     "dmg": {
@@ -42,7 +50,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },

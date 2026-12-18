@@ -1,0 +1,78 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14   # Apple Silicon
+    env:
+      PIKAPDF_REQUIRE_GS: '1'
+      # Signing/notarization run only when these secrets exist (see README → Releasing).
+      CSC_LINK: ${{ secrets.CSC_LINK }}
+      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Install Rosetta (for the x86_64 Ghostscript build)
+        run: softwareupdate --install-rosetta --agree-to-license || true
+      - uses: actions/cache@v4
+        id: gs-cache
+        with:
+          path: |
+            ghostscript/darwin-arm64/gs
+            ghostscript/darwin-x64/gs
+          key: gs-mac-${{ hashFiles('scripts/build-ghostscript-mac.sh') }}
+      - name: Build Ghostscript
+        if: steps.gs-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-ghostscript-mac.sh
+      - run: npm test
+      - name: Package
+        run: |
+          if [ -z "$CSC_LINK" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; fi
+          npm run dist:mac
+      - name: Verify packages
+        run: for d in dist/*.dmg; do bash scripts/verify-mac-package.sh "$d"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-dmg
+          path: dist/*.dmg
+
+  mac-intel-smoke:
+    needs: mac
+    runs-on: macos-15-intel   # real Intel hardware, no Rosetta
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: mac-dmg, path: dist }
+      - run: bash scripts/verify-mac-package.sh dist/PikaPDF-*-x64.dmg
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PIKAPDF_REQUIRE_GS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Make sure no Ghostscript is installed on the runner
+        run: |
+          if command -v gswin64c; then echo "Ghostscript found on PATH; the test would not prove bundling" && exit 1; fi
+      - run: bash scripts/fetch-ghostscript-win.sh
+      - run: npm test
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/*.exe

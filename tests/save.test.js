@@ -13,8 +13,8 @@ test('targetPathFor', () => {
 });
 
 test('uniquePath numbers collisions', () => {
-  const taken = new Set(['/d/r-pikapdf.pdf', '/d/r-pikapdf 2.pdf']);
-  assert.equal(uniquePath('/d/r-pikapdf.pdf', (p) => taken.has(p)), path.join('/d', 'r-pikapdf 3.pdf'));
+  const taken = new Set([path.join('/d', 'r-pikapdf.pdf'), path.join('/d', 'r-pikapdf 2.pdf')]);
+  assert.equal(uniquePath(path.join('/d', 'r-pikapdf.pdf'), (p) => taken.has(p)), path.join('/d', 'r-pikapdf 3.pdf'));
   assert.equal(uniquePath('/d/free.pdf', () => false), '/d/free.pdf');
 });
 

@@ -6,7 +6,9 @@ const { gsForTests } = require('./helpers');
 const gs = gsForTests();
 
 test('bundled Ghostscript reports a 10.x version', { skip: !gs && 'no Ghostscript binary' }, () => {
-  const v = execFileSync(gs, ['--version'], { encoding: 'utf8', env: { PATH: '/usr/bin:/bin' } }).trim();
+  // On macOS, run with a bare environment to prove nothing from Homebrew is needed.
+  const env = process.platform === 'darwin' ? { PATH: '/usr/bin:/bin' } : process.env;
+  const v = execFileSync(gs, ['--version'], { encoding: 'utf8', env }).trim();
   assert.match(v, /^10\.\d+\.\d+$/);
 });
 

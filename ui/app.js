@@ -146,7 +146,7 @@
     $('#folder-row').hidden = !(settings.saveMode === 'folder' && settings.saveFolder);
     $('#folder-name').textContent = settings.saveFolder ? `\u200e${settings.saveFolder}` : '';
     $('#folder-name').title = settings.saveFolder || '';
-    $('#language').value = settings.language;
+    $('#language').value = locale;
   }
 
   async function update(partial) {
@@ -159,9 +159,9 @@
   }
   $('#grayscale').addEventListener('change', (e) => update({ grayscale: e.target.checked }));
   $('#language').addEventListener('change', async (e) => {
-    await update({ language: e.target.value });
+    locale = e.target.value;
+    await update({ language: locale });
     info = await api.getAppInfo();
-    locale = info.locale;
     renderTexts();
     setStatus([]);
     for (const job of jobs.values()) renderRow(job);

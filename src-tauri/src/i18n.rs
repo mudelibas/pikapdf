@@ -105,8 +105,7 @@ mod tests {
     fn the_window_offers_every_language() {
         let page = include_str!("../../ui/index.html");
         let offered: Vec<_> = page.split("<option value=\"").skip(1).map(|s| s.split('"').next().unwrap()).collect();
-        let mut known: Vec<_> = LOCALES.iter().map(|(code, _)| *code).collect();
-        known.insert(0, "auto");
+        let known: Vec<_> = LOCALES.iter().map(|(code, _)| *code).collect();
         assert_eq!(BTreeSet::from_iter(offered), BTreeSet::from_iter(known));
     }
 }

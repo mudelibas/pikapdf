@@ -11,7 +11,7 @@ pub struct Settings {
     pub save_mode: String,
     pub save_folder: Option<PathBuf>,
     pub overwrite_confirmed: bool,
-    /// "auto" follows the computer.
+    /// "auto" follows the computer until the user picks a language.
     pub language: String,
 }
 
@@ -41,7 +41,7 @@ impl Settings {
         if let Some(m) = v.get("saveMode").and_then(Value::as_str).filter(|m| ["beside", "folder", "overwrite"].contains(m)) {
             self.save_mode = m.into();
         }
-        if let Some(l) = v.get("language").and_then(Value::as_str).filter(|l| *l == "auto" || crate::i18n::is_known(l)) {
+        if let Some(l) = v.get("language").and_then(Value::as_str).filter(|l| crate::i18n::is_known(l)) {
             self.language = l.into();
         }
     }
@@ -79,7 +79,7 @@ mod tests {
         assert_eq!(s, Settings { dpi: 72, ..Settings::default() });
     }
     #[test]
-    fn language_is_automatic_until_a_known_one_is_chosen() {
+    fn language_follows_the_computer_until_a_known_one_is_chosen() {
         let mut s = Settings::default();
         assert_eq!(s.language, "auto");
         s.apply(json!({"language": "tr"}).as_object().unwrap());
@@ -87,7 +87,7 @@ mod tests {
         s.apply(json!({"language": "xx"}).as_object().unwrap());
         assert_eq!(s.language, "tr");
         s.apply(json!({"language": "auto"}).as_object().unwrap());
-        assert_eq!(s.language, "auto");
+        assert_eq!(s.language, "tr");
     }
     #[test]
     fn round_trip_and_damaged_file() {

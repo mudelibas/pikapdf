@@ -44,41 +44,53 @@
     </footer>
 
     <div id="settings" class="popover" role="dialog" hidden>
-      <div class="field">
-        <span class="label" data-i18n="imageResolution"></span>
+      <section>
+        <h2 class="label" data-i18n="imageResolution"></h2>
         <div id="dpi" class="seg small" role="radiogroup">
           <button type="button" role="radio" data-dpi="72">72 dpi</button>
           <button type="button" role="radio" data-dpi="150">150 dpi</button>
           <button type="button" role="radio" data-dpi="300">300 dpi</button>
         </div>
+      </section>
+      <div class="card">
+        <label class="line"><span data-i18n="grayscale"></span><input id="grayscale" class="toggle" type="checkbox" role="switch" /></label>
+        <label class="line"><span data-i18n="stripMetadata"></span><input id="strip" class="toggle" type="checkbox" role="switch" /></label>
       </div>
-      <label class="switch"><input id="grayscale" type="checkbox" /><span data-i18n="grayscale"></span></label>
-      <label class="switch"><input id="strip" type="checkbox" /><span data-i18n="stripMetadata"></span></label>
-      <fieldset class="field">
+      <fieldset>
         <legend class="label" data-i18n="saveLocation"></legend>
-        <label class="radio"><input type="radio" name="saveMode" value="beside" /><span data-i18n="saveBeside"></span></label>
-        <label class="radio"><input type="radio" name="saveMode" value="folder" /><span data-i18n="saveFolder"></span></label>
-        <div id="folder-row" class="folder-row" hidden>
-          <span id="folder-name" class="folder-name"></span>
-          <button id="folder-change" class="link" type="button" data-i18n="saveFolderChange"></button>
+        <div class="card">
+          <label class="line"><span data-i18n="saveBeside"></span><input type="radio" name="saveMode" value="beside" /></label>
+          <div class="line-group">
+            <label class="line"><span data-i18n="saveFolder"></span><input type="radio" name="saveMode" value="folder" /></label>
+            <div id="folder-row" class="line-note folder-row" hidden>
+              <span id="folder-name" class="folder-name"></span>
+              <button id="folder-change" class="link" type="button" data-i18n="saveFolderChange"></button>
+            </div>
+          </div>
+          <div class="line-group">
+            <label class="line"><span data-i18n="saveOverwrite"></span><input type="radio" name="saveMode" value="overwrite" /></label>
+            <p class="line-note" data-i18n="overwriteNote"></p>
+          </div>
         </div>
-        <label class="radio"><input type="radio" name="saveMode" value="overwrite" /><span data-i18n="saveOverwrite"></span></label>
-        <span class="note" data-i18n="overwriteNote"></span>
       </fieldset>
-      <label class="choice"><span class="label" data-i18n="language"></span>
-        <select id="language">
-          <option value="auto" data-i18n="languageAuto"></option>
-          <option value="en" lang="en">English</option>
-          <option value="tr" lang="tr">Türkçe</option>
-          <option value="de" lang="de">Deutsch</option>
-          <option value="fr" lang="fr">Français</option>
-          <option value="es" lang="es">Español</option>
-          <option value="it" lang="it">Italiano</option>
-          <option value="pt" lang="pt">Português (Brasil)</option>
-          <option value="ru" lang="ru">Русский</option>
-        </select>
-      </label>
-      <button id="about-open" class="link" type="button" data-i18n="about"></button>
+      <div class="card">
+        <label class="line choice"><span data-i18n="language"></span>
+          <select id="language">
+            <option value="en" lang="en">English</option>
+            <option value="tr" lang="tr">Türkçe</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="es" lang="es">Español</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="pt" lang="pt">Português (Brasil)</option>
+            <option value="ru" lang="ru">Русский</option>
+          </select>
+          <svg class="chevron" width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l3-3 3 3M2 9l3 3 3-3"/></svg>
+        </label>
+        <button id="about-open" class="line" type="button"><span data-i18n="about"></span>
+          <svg class="chevron" width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l4 4-4 4"/></svg>
+        </button>
+      </div>
     </div>
 
     <div id="row-menu" class="menu" role="menu" hidden>

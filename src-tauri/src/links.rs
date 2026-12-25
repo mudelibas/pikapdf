@@ -4,8 +4,8 @@ pub const COUNTRY: &str = "United States";
 
 pub fn link(key: &str) -> Option<&'static str> {
     Some(match key {
-        "website" => "https://www.graymars.studio/products/pikapdf",
-        "support" => "https://www.graymars.studio/contact?product=pikapdf",
+        "website" => "https://www.graymars.studio",
+        "support" => "https://www.graymars.studio/contact",
         "privacy" => "https://www.graymars.studio/legal/privacy",
         "terms" => "https://www.graymars.studio/legal/terms",
         "source" => env!("CARGO_PKG_REPOSITORY"),

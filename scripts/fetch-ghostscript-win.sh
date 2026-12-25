@@ -55,10 +55,20 @@ while (pos := data.find(b'MSCF\0\0\0\0', pos)) >= 0:
 while queue:
     cab = queue.pop(); to = cab.with_name(cab.name + '.d'); unpack(cab, to)
     queue += [f for f in to.rglob('*') if f.is_file() and f.read_bytes()[:4] == b'MSCF']
-for dll in ('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):
-    hits = [f for f in x.rglob('*') if f.is_file() and f.name.lower().startswith(dll) and 'arm64' not in f.name.lower()]
-    x64 = [f for f in hits if (b := f.read_bytes())[int.from_bytes(b[60:64], 'little') + 4:][:2] == b'\x64\x86']
-    if not x64: sys.exit(f'{dll} not found in the runtime installer')
-    (out / dll).write_bytes(x64[0].read_bytes())
+# One folder holds the x64 files, another the ARM64 ones. An ARM64 file can also claim to be x64,
+# so take the folder where all three are x64 instead of picking files one by one.
+names = ('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')
+def is_x64(f):
+    b = f.read_bytes()
+    return b[int.from_bytes(b[60:64], 'little') + 4:][:2] == b'\x64\x86'
+for first in sorted(x.rglob('*')):
+    if first.is_file() and first.name.lower().startswith(names[0]):
+        tail = first.name[len(names[0]):]
+        found = [first.with_name(n + tail) for n in names]
+        if all(f.is_file() and is_x64(f) for f in found):
+            for name, f in zip(names, found): (out / name).write_bytes(f.read_bytes())
+            break
+else:
+    sys.exit('the x64 runtime was not found in the installer')
 PY
 ls -la "$OUT"

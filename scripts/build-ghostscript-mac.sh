@@ -25,7 +25,7 @@ ARCHES=("$@")
 
 mkdir -p "$CACHE"
 if [ ! -f "$TARBALL" ]; then
-  echo "Downloading Ghostscript $GS_VERSION…"
+  echo "Downloading Ghostscript ${GS_VERSION}…"
   curl -fL --retry 3 -o "$TARBALL.part" "$URL"
   mv "$TARBALL.part" "$TARBALL"
 fi
@@ -50,7 +50,7 @@ build_one() {
   rm -rf "$src" && mkdir -p "$src"
   tar -xzf "$TARBALL" -C "$src" --strip-components=1
 
-  echo "Configuring for $arch…"
+  echo "Configuring for ${arch}…"
   (cd "$src" && "${CLEAN_ENV[@]}" arch -"$cpu" /bin/bash -c \
      "CFLAGS='-O2 -arch $cpu' LDFLAGS='-arch $cpu' ./configure ${CONFIGURE_FLAGS[*]}" \
      > "$src/configure.log" 2>&1) || { tail -40 "$src/configure.log"; exit 1; }

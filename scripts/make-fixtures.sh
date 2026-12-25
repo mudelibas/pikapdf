@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Generates the test PDFs in tests/fixtures/ with the bundled Ghostscript.
 # Everything is drawn from PostScript programs: nothing is downloaded.
+# low-res.pdf (one 60 dpi JPEG page of noise and gradients) is kept as it is and not regenerated.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

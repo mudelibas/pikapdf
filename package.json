@@ -1,23 +1,19 @@
 {
   "name": "pikapdf",
-  "version": "2.0.0",
-  "description": "Compress PDFs locally — no limits, no login",
-  "main": "src/main/main.js",
-  "author": "",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shrink PDFs on your computer. Offline, free, no account.",
+  "author": "Gray Mars LLC (https://www.graymars.studio)",
   "license": "AGPL-3.0-only",
-  "pikapdf": {
-    "sourceUrl": "https://github.com/mudelibas/pikapdf"
-  },
   "scripts": {
-    "start": "electron .",
-    "test": "node --test \"tests/*.test.js\"",
-    "pack": "electron-builder --dir --config electron-builder.config.js",
-    "dist": "electron-builder --config electron-builder.config.js",
-    "dist:mac": "electron-builder --mac --config electron-builder.config.js",
-    "dist:win": "electron-builder --win --config electron-builder.config.js"
+    "prestart": "bash scripts/prepare-binaries.sh",
+    "start": "tauri dev",
+    "pretest": "bash scripts/prepare-binaries.sh",
+    "test": "node --test tests/format.test.js && cargo test --manifest-path src-tauri/Cargo.toml",
+    "dist:mac": "bash scripts/dist-mac.sh",
+    "dist:win": "bash scripts/dist-win.sh"
   },
   "devDependencies": {
-    "electron": "^33.3.0",
-    "electron-builder": "^25.1.8"
+    "@tauri-apps/cli": "^2.13.1"
   }
 }

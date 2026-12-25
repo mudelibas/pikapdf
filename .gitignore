@@ -6,3 +6,6 @@ dist/
 ghostscript/*/*
 !ghostscript/*/.gitkeep
 .cache/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/

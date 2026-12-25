@@ -36,3 +36,29 @@ rm -rf "$X" && mkdir -p "$X"
 rm -f "$OUT/gswin64c.exe" "$OUT/gsdll64.dll"
 cp "$X/bin/gswin64c.exe" "$X/bin/gsdll64.dll" "$OUT/"
 ls -la "$OUT"
+
+# Ghostscript needs Microsoft's C++ runtime, which is not on every PC. The same installer carries it;
+# the needed DLLs are taken out of it and shipped next to gs.exe.
+"$SEVENZIP" x -y -o"$X" "$EXE" vcredist_x64.exe >/dev/null
+python3 -I - "$X" "$OUT" "$SEVENZIP" <<'PY'
+import pathlib, subprocess, sys
+x, out, sevenzip = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+data = (x / 'vcredist_x64.exe').read_bytes()
+def unpack(file, to):
+    subprocess.run([sevenzip, 'x', '-y', f'-o{to}', str(file)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+# The setup program is an exe followed by cabinets, which hold further cabinets.
+pos, n, queue = 0, 0, []
+while (pos := data.find(b'MSCF\0\0\0\0', pos)) >= 0:
+    size = int.from_bytes(data[pos + 8:pos + 12], 'little')
+    cab = x / f'vc{n}.cab'; cab.write_bytes(data[pos:pos + size]); queue.append(cab)
+    pos += 4; n += 1
+while queue:
+    cab = queue.pop(); to = cab.with_name(cab.name + '.d'); unpack(cab, to)
+    queue += [f for f in to.rglob('*') if f.is_file() and f.read_bytes()[:4] == b'MSCF']
+for dll in ('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):
+    hits = [f for f in x.rglob('*') if f.is_file() and f.name.lower().startswith(dll) and 'arm64' not in f.name.lower()]
+    x64 = [f for f in hits if (b := f.read_bytes())[int.from_bytes(b[60:64], 'little') + 4:][:2] == b'\x64\x86']
+    if not x64: sys.exit(f'{dll} not found in the runtime installer')
+    (out / dll).write_bytes(x64[0].read_bytes())
+PY
+ls -la "$OUT"

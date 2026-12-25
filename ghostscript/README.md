@@ -7,7 +7,7 @@ The binaries are **not** in git; generate them with the scripts below.
 |----------|--------|------------|-----|
 | macOS Apple Silicon | `darwin-arm64/` | `gs` | `bash scripts/build-ghostscript-mac.sh arm64` |
 | macOS Intel | `darwin-x64/` | `gs` | `bash scripts/build-ghostscript-mac.sh x64` (Rosetta) |
-| Windows 64-bit | `win32-x64/` | `gswin64c.exe` + `gsdll64.dll` | `bash scripts/fetch-ghostscript-win.sh` |
+| Windows 64-bit | `win32-x64/` | `gswin64c.exe`, `gsdll64.dll` and Microsoft's C++ runtime | `bash scripts/fetch-ghostscript-win.sh` |
 
 The macOS build compiles Ghostscript from the official source release with its resources
 built in (`COMPILE_INITS=1`) and its own copies of libpng, libjpeg, zlib, lcms2, jbig2dec
@@ -18,8 +18,8 @@ The Windows files are extracted from the official installer without running it. 
 be tested on a Mac; the Windows job in `.github/workflows/build.yml` runs the real tests on a
 machine without Ghostscript installed.
 
-`electron-builder` copies only the folder for the platform/architecture being packaged into
-the app's `Resources/ghostscript/`.
+`scripts/prepare-binaries.sh` puts them where Tauri expects them and joins the two macOS
+binaries into one.
 
 ## License
 
